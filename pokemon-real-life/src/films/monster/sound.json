@@ -3,7 +3,7 @@
  "end": "last+0.55",
  "music": "music.mp3",
  "music_start": 0.0,
- "bed_under": 18.0,
+ "bed_under": 14.2,
  "voice_eq": "bass=g=2:f=150:w=0.7,highshelf=g=2:f=6000:w=0.7",
  "events": [
   ["arc_zap.wav", "charger", 0.163, -8, null, 0.15],

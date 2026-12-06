@@ -1,27 +1,29 @@
-// The starter: the smallest whole film (one place, one actor, four shots, two of them joined, 8.5 s, no audio) in two looks, a day and a
-// night, from the same film.ts. To start a new film from it: copy this folder to films/<name>, keep one FilmDef with
-// your own id, register it in films/index.ts, then follow the "YOURS" marks in film.ts, looks.ts and world.ts.
+// "It Becomes What It Eats", ~69 s: the film's one composition. Everything it needs is in film.ts (the shots),
+// world.ts (the sets), looks.ts (the light) and monsterRig.ts (the creature). The burst times are looked up from
+// words.json, like the cuts, so a re-take moves them too.
 import { FilmDef, Word } from '../../types';
 import { DURATION, Film } from './film';
 import words from './words.json';
 
-// placeholder narration, made-up timings: replace words.json with the one voice.py or words.py writes for your script.
-// Once you have the audio, add `voice: '<name>/voice.wav'` (under public/). `bursts` adds speed lines on a panic beat:
-// take its times from the words, like W in film.ts, never raw seconds, so a new take or tighten.py moves it too (a test
-// film hard-coded them and a re-take left them 0.4 s early), e.g. with a word lookup like film.ts's at():
-//   bursts: [{ a: word('went').s, b: word('wild').e + 0.24, cx: 0.5, cy: 0.36 }]
 const words_ = words as Word[];
-
-export const starterDay: FilmDef = {
-  id: 'StarterDay',
-  duration: DURATION,
-  words: words_,
-  create: (canvas, o) => Film.create(canvas, o, 'day'),
+/** When the nth saying of a word starts and ends, in words.json. */
+const word = (w: string, n = 0) => {
+  const hit = words_.filter((x) => x.w === w)[n];
+  if (!hit) throw new Error(`monster: "${w}" (#${n}) is not in words.json`);
+  return hit;
 };
 
-export const starterNight: FilmDef = {
-  id: 'StarterNight',
+export const monster: FilmDef = {
+  id: 'Monster',
   duration: DURATION,
   words: words_,
-  create: (canvas, o) => Film.create(canvas, o, 'night'),
+  // Align caption hold to STYLE.md median (0.33s) while keeping house font/position/lead
+  captions: { minHold: 0.33 },
+  // the street going dark at once, and Jake's sneeze: the film's two panic beats
+  bursts: [
+    { a: word('out').s, b: word('out').e + 0.26, cx: 0.5, cy: 0.34 },
+    { a: word('sparks').s, b: word('sparks').e + 0.2, cx: 0.58, cy: 0.36 },
+  ],
+  voice: 'monster/voice.wav',
+  create: (canvas, o) => Film.create(canvas, o),
 };

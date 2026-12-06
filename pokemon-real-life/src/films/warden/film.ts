@@ -176,7 +176,7 @@ function resetProps(w: WardenWorld, lid = 0, door = 0, tileLift = 0, breeze = 0,
   w.looseTile.position.set(TILE_POS.x - tileLift * 0.62, TILE_POS.y + tileLift * 0.22, TILE_POS.z + tileLift * 0.12);
   w.looseTile.rotation.set(tileLift * 0.12, tileLift * 0.15, tileLift * 1.18);
   w.breezeMotes.mat.uniforms.uI.value = breeze;
-  w.mugOnDesk.position.set(-1.25, mugSlammed ? 0.80 : 0.82, mugSlammed ? -4.18 : -4.05);
+  w.mugOnDesk.position.set(-1.54, mugSlammed ? 0.80 : 0.82, mugSlammed ? -4.03 : -3.90);
 }
 
 function shots(): Shot[] {
@@ -207,7 +207,7 @@ function shots(): Shot[] {
           sniff: t,
           scale: 1.25,
         });
-        f.put('warden', V(-0.85, -0.18, -5.25), {
+        f.put('warden', V(-0.85, 0, -5.30), {
           face: 'determined',
           arms: 'down',
           turn: 0.22,
@@ -236,7 +236,7 @@ function shots(): Shot[] {
       act: (t, f) => {
         resetProps(f.world, 1, 0, 0, 0, false);
         f.rat.set({ pos: V(99, -5, 99), yaw: 0 });
-        f.put('warden', V(-0.92, -0.05, -5.2), {
+        f.put('warden', V(-0.90, 0, -5.22), {
           face: t > 5.0 ? 'worried' : 'determined',
           arms: 'down',
           turn: 0.16,
@@ -288,12 +288,12 @@ function shots(): Shot[] {
         resetProps(f.world, lidK, 0, 0, 0, false);
         const kneelBob = smoothstep(W.midnight + 0.5, W.midnight + 1.6, t);
         const dashK = smoothstep(W.run - 0.3, W.sits - 0.1, t);
-        f.put('warden', V(-0.88, -0.35 * kneelBob, -4.65), {
+        f.put('warden', V(-1.05, -0.14 * kneelBob, -4.55), {
           face: 'neutral',
           arms: lidK > 0.2 ? 'point' : 'down',
           armsFrom: 'down',
           armsK: Math.min(1, lidK * 2),
-          lean: 0.08 * kneelBob,
+          lean: 0.22 * kneelBob,
           turn: 0.12,
         });
         const ratP = BOX_POS.clone().add(V(0.05, 0.03, 0.18)).lerp(V(0.18, 0, 1.8), dashK);
@@ -325,12 +325,12 @@ function shots(): Shot[] {
       act: (t, f) => {
         resetProps(f.world, 1, 0, 0, 0, false);
         f.rat.set({ pos: V(99, -5, 99), yaw: 0 });
-        f.put('warden', V(-1.28, -0.20, -4.80), {
+        f.put('warden', V(-1.56, 0, -5.42), {
           face: 'neutral',
           arms: 'hips',
           turn: 0.16,
         });
-        f.put('guard', V(-0.62, 0, -5.85), {
+        f.put('guard', V(-0.55, 0, -5.85), {
           face: 'worried',
           arms: 'cross',
           turn: -0.18,
@@ -358,7 +358,7 @@ function shots(): Shot[] {
         f.rat.set({ pos: V(99, -5, 99), yaw: 0 });
         const askTime = t >= W.sir && t < W.counting - 0.4;
         const countTime = t >= W.counting;
-        f.put('guard', V(-0.62, 0, -5.85), {
+        f.put('guard', V(-0.55, 0, -5.85), {
           face: 'worried',
           arms: 'shrug',
           armsFrom: 'cross',
@@ -366,7 +366,7 @@ function shots(): Shot[] {
           turn: -0.2,
           talk: askTime ? mouthIn(t, W.sir, W.counting - 0.35) : 1,
         });
-        f.put('warden', V(-1.28, -0.20, -4.80), {
+        f.put('warden', V(-1.56, 0, -5.42), {
           face: countTime ? 'smirk' : 'neutral',
           arms: 'hips',
           turn: 0.18,
@@ -432,11 +432,11 @@ function shots(): Shot[] {
           sniff: t,
           scale: 1.25,
         });
-        f.put('warden', V(-0.98, -0.18 * putBack, -4.7), {
+        f.put('warden', V(-0.92, -0.12 * putBack, -4.72), {
           face: 'laugh',
           arms: 'down',
           turn: 0.2,
-          lean: 0.1 * putBack,
+          lean: 0.16 * putBack,
         });
       },
     },
@@ -462,11 +462,11 @@ function shots(): Shot[] {
         const slammed = t >= W.mugDown;
         resetProps(f.world, 1, 0, 0, 0, slammed);
         f.rat.set({ pos: V(99, -5, 99), yaw: 0 });
-        f.put('warden', V(-1.38, slammed ? 0 : -0.16, -4.95), {
+        f.put('warden', V(-1.46, 0, -5.36), {
           face: slammed ? 'angry' : 'worried',
           arms: slammed ? 'down' : 'hips',
           turn: 0.22,
-          lean: slammed ? 0.08 : 0,
+          lean: slammed ? 0.14 : 0,
         });
       },
     },
@@ -549,11 +549,11 @@ function shots(): Shot[] {
         const walkK = smoothstep(W.ignore + 0.1, W.kneels - 0.1, t);
         const downK = smoothstep(W.kneels - 0.2, W.kneels + 1.1, t);
         const wPos = V(3.25, 0, 4.25).lerp(V(3.55, 0, 5.42), walkK);
-        wPos.y = -0.52 * downK;
+        wPos.y = -0.22 * downK;
         f.put('warden', wPos, {
           face: t >= W.breeze - 0.2 ? 'shock' : 'determined',
           arms: 'down',
-          lean: 0.10 * downK,
+          lean: 0.24 * downK,
           tilt: 0.18 * downK,
           turn: -0.25,
           walk: walkK > 0.02 && walkK < 0.96 ? t * 1.9 : undefined,
@@ -613,10 +613,10 @@ function shots(): Shot[] {
         resetProps(f.world, 1, 1, 0, breezeK, true);
         f.world.tunnelLight.intensity = 1.0 * breezeK;
         f.rat.set({ pos: V(99, -5, 99), yaw: 0 });
-        f.put('warden', V(3.48, -0.36, 5.38), {
+        f.put('warden', V(3.48, -0.18, 5.38), {
           face: 'determined',
           arms: 'down',
-          lean: 0.08,
+          lean: 0.16,
           turn: 0.22,
         });
       },
@@ -652,7 +652,7 @@ function shots(): Shot[] {
           sniff: t,
           scale: 1.32,
         });
-        f.put('warden', V(3.48, -0.26 * (1 - 0.5 * liftK), 5.38), {
+        f.put('warden', V(3.48, -0.18 * (1 - 0.5 * liftK), 5.38), {
           face: liftK > 0.6 ? 'shock' : 'determined',
           arms: liftK > 0.25 ? 'up' : 'down',
           armsFrom: 'down',

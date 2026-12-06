@@ -81,40 +81,42 @@ def build_monster_music(dur=73.0):
     ]
     for a, b, notes, vel in chords:
         freqs = [I.m2f(m) for m in notes]
-        p = I.pad(freqs, b - a, vel=vel, r=r, att=0.8, rel=1.2, warm=680.0, detune=5.5)
-        place(wet, p, a, 0.0, 0.45)
+        p = I.pad(freqs, b - a, vel=vel, r=r, att=0.6, rel=1.0, warm=1500.0, detune=6.0)
+        place(wet, p, a, 0.0, 0.52)
 
-    # Curious musicbox/vibes ostinato (cuts out during blackout 38.5..42.5)
+    # Rich rhythmic musicbox/vibes ostinato + bass pluck groove throughout
     pat = [62, 69, 65, 69, 62, 70, 69, 65]
-    t = 0.2
+    t = 0.15
     idx = 0
-    while t < dur - 2.0:
-        if 38.5 <= t <= 42.5:
-            t += Q * 0.5
-            continue
+    while t < dur - 1.5:
+        blackout = 38.5 <= t <= 42.5
         m = pat[idx % len(pat)]
         if t > 52.0 and idx % 4 == 2:
             m -= 1  # sinister semitone bend on act 3
-        v = I.vibes(I.m2f(m), vel=0.45 if t < 38.5 else 0.55, r=r, dur=0.9, trem=4.5, trem_depth=0.2)
-        place(wet, v, t, -0.18 if idx % 2 == 0 else 0.18, 0.55)
-        if t > 24.0 and idx % 2 == 0:
-            pl = I.pluck(I.m2f(38 if t < 38.5 else 37), vel=0.55, r=r, dur=0.55, bright=0.35)
-            place(dry, pl, t, 0.0, 0.65)
+        v_vel = 0.26 if blackout else (0.58 if t < 38.5 else 0.68)
+        v = I.vibes(I.m2f(m), vel=v_vel, r=r, dur=0.95, trem=4.5, trem_depth=0.22)
+        place(wet, v, t, -0.24 if idx % 2 == 0 else 0.24, 0.62)
+        if not blackout and idx % 2 == 0:
+            bass_note = 38 if t < 38.5 else (45 if t > 58.0 else 37)
+            pl = I.pluck(I.m2f(bass_note), vel=0.68, r=r, dur=0.65, bright=0.48)
+            place(dry, pl, t, 0.0, 0.72)
+        if not blackout and idx % 2 == 1:
+            place(dry, I.brush(vel=0.32, r=r, dur=0.14), t, 0.12 if idx % 4 == 1 else -0.12, 0.42)
         t += Q * 0.5
         idx += 1
 
     # Power-down sub thump right before blackout gap
-    place(dry, I.timpani(I.m2f(38), vel=0.85, r=r, dur=1.6), 38.5, 0.0, 0.7)
+    place(dry, I.timpani(I.m2f(38), vel=0.88, r=r, dur=1.6), 38.5, 0.0, 0.72)
     # Finale rising tension pulse
     for k in range(6):
-        place(dry, I.timpani(I.m2f(38 + (k // 2)), vel=0.45 + 0.07 * k, r=r, dur=1.1), 62.0 + k * 1.6, 0.0, 0.55)
+        place(dry, I.timpani(I.m2f(38 + (k // 2)), vel=0.52 + 0.07 * k, r=r, dur=1.1), 62.0 + k * 1.6, 0.0, 0.60)
 
-    rev = D.convolve_st(wet, make_ir(1.0, 2200, 11))
-    mix = dry + 0.42 * rev
-    mix = D.hp(mix, 38)
-    mix = D.peq(mix, 240, -2.5, q=0.9)  # leave pocket for voice body
-    mix = D.norm_to(mix, -18.0, mode='integrated')
-    return D.fades(mix, 0.05, 1.5)
+    rev = D.convolve_st(wet, make_ir(1.0, 2600, 11))
+    mix = dry + 0.46 * rev
+    mix = D.hp(mix, 70)
+    mix = D.peq(mix, 260, -2.5, q=0.9)  # leave crisp pocket for voice body while keeping mid warmth clear
+    mix = D.norm_to(mix, -16.0, mode='integrated')
+    return D.fades(mix, 0.04, 1.5)
 
 
 def build_warden_music(dur=73.5):
@@ -122,48 +124,49 @@ def build_warden_music(dur=73.5):
     n = D.ns(dur)
     dry = np.zeros((2, n))
     wet = np.zeros((2, n))
-    Q = 0.68  # slow midnight pulse
+    Q = 0.62  # taut nocturnal suspense pulse
 
-    # Cold low bowed pedal chords (Am -> F -> Dm -> E7sus4 -> Am)
+    # Warm suspense pedal chords (Am -> F -> Dm -> E7sus4 -> Am)
     beds = [
-        (0.0, 18.0, [45, 52, 60], 0.36),   # Am
-        (18.0, 34.5, [41, 48, 57], 0.38),  # F
-        (39.0, 56.0, [38, 45, 53], 0.44),  # Dm cold corridor
-        (56.0, 72.5, [40, 47, 52], 0.50),  # E drone
+        (0.0, 18.0, [45, 52, 60], 0.42),   # Am
+        (18.0, 34.5, [41, 48, 57], 0.45),  # F
+        (34.5, 56.0, [38, 45, 53], 0.50),  # Dm cold corridor
+        (56.0, 72.5, [40, 47, 52], 0.56),  # E drone
     ]
     for a, b, notes, vel in beds:
         freqs = [I.m2f(m) for m in notes]
-        p = I.pad(freqs, b - a, vel=vel, r=r, att=1.0, rel=1.4, warm=540.0, detune=4.0, trem=lambda tt: 1.0 - 0.14 * np.sin(D.TAU * 0.18 * tt))
-        place(wet, p, a, 0.0, 0.48)
+        p = I.pad(freqs, b - a, vel=vel, r=r, att=0.6, rel=1.2, warm=1450.0, detune=5.0, trem=lambda tt: 1.0 - 0.14 * np.sin(D.TAU * 0.22 * tt))
+        place(wet, p, a, 0.0, 0.54)
 
-    # Sparse metallic clockwork ticks + cold vibraphone notes
-    t = 0.4
+    # Taut prison clockwork pulse + nocturnal vibes/glock arpeggio throughout
+    t = 0.2
     k = 0
     ticks = [69, 72, 71, 69, 64, 69, 72, 76]
-    while t < dur - 2.0:
-        if 34.8 <= t <= 38.8:
-            t += Q
-            k += 1
-            continue
-        if k % 2 == 0:
-            note = ticks[(k // 2) % len(ticks)]
-            g = I.glock(I.m2f(note), vel=0.35 if t < 35 else 0.42, r=r, dur=1.4)
-            place(wet, g, t, 0.22 if k % 4 == 0 else -0.22, 0.35)
-        br = I.brush(vel=0.28, r=r, dur=0.14)
-        place(dry, br, t, -0.1, 0.45)
+    bass_seq = [45, 45, 41, 41, 38, 38, 40, 40]
+    while t < dur - 1.5:
+        pause_beat = 34.8 <= t <= 38.8
+        note = ticks[k % len(ticks)]
+        g_vel = 0.24 if pause_beat else (0.46 if t < 35 else 0.56)
+        g = I.glock(I.m2f(note), vel=g_vel, r=r, dur=1.2)
+        place(wet, g, t, 0.24 if k % 2 == 0 else -0.24, 0.46)
+        if not pause_beat and k % 2 == 0:
+            bm = bass_seq[min(len(bass_seq) - 1, int(t // 9))]
+            place(dry, I.pluck(I.m2f(bm), vel=0.58, r=r, dur=0.75, bright=0.45), t, 0.0, 0.65)
+        br = I.brush(vel=0.22 if pause_beat else 0.36, r=r, dur=0.14)
+        place(dry, br, t, -0.1, 0.48)
         t += Q
         k += 1
 
     # Act 3 tunnel sting at ~61s
-    place(dry, I.timpani(I.m2f(33), vel=0.78, r=r, dur=2.2), 62.5, 0.0, 0.65)
-    place(wet, I.pad([I.m2f(45), I.m2f(52), I.m2f(57)], 9.0, vel=0.52, r=r, att=0.4, rel=2.0, warm=750.0), 63.0, 0.0, 0.5)
+    place(dry, I.timpani(I.m2f(33), vel=0.82, r=r, dur=2.2), 62.5, 0.0, 0.68)
+    place(wet, I.pad([I.m2f(45), I.m2f(52), I.m2f(57)], 9.0, vel=0.56, r=r, att=0.4, rel=2.0, warm=1500.0), 63.0, 0.0, 0.55)
 
-    rev = D.convolve_st(wet, make_ir(1.25, 2000, 22))
-    mix = dry + 0.45 * rev
-    mix = D.hp(mix, 36)
-    mix = D.peq(mix, 240, -3.0, q=0.9)
-    mix = D.norm_to(mix, -18.5, mode='integrated')
-    return D.fades(mix, 0.05, 1.8)
+    rev = D.convolve_st(wet, make_ir(1.25, 2500, 22))
+    mix = dry + 0.48 * rev
+    mix = D.hp(mix, 70)
+    mix = D.peq(mix, 260, -2.5, q=0.9)
+    mix = D.norm_to(mix, -16.0, mode='integrated')
+    return D.fades(mix, 0.04, 1.8)
 
 
 def make_sfx_pack():

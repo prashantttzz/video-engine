@@ -168,34 +168,34 @@ export function buildWardenWorld(scene: THREE.Scene): WardenWorld {
     lampLights.push(pt);
   }
 
-  // Guard desk by gate
+  // Guard desk by gate (tucked flush along west wall so Warden stands cleanly clear behind -Z or +X)
   const desk = new THREE.Group();
-  desk.position.set(-1.55, 0, -4.4);
+  desk.position.set(-1.84, 0, -4.25);
   root.add(desk);
-  box(1.15, 0.07, 1.65, woodMat, desk, 0, 0.78, 0);
-  for (const [lx, lz] of [[-0.48, -0.72], [0.48, -0.72], [-0.48, 0.72], [0.48, 0.72]]) {
+  box(0.96, 0.07, 1.50, woodMat, desk, 0, 0.78, 0);
+  for (const [lx, lz] of [[-0.40, -0.66], [0.40, -0.66], [-0.40, 0.66], [0.40, 0.66]]) {
     box(0.08, 0.76, 0.08, ironMat, desk, lx, 0.38, lz);
   }
   // Desk lamp
-  box(0.22, 0.04, 0.22, ironMat, desk, -0.25, 0.83, -0.45);
-  box(0.04, 0.42, 0.04, ironMat, desk, -0.25, 1.04, -0.45);
-  mesh(new THREE.ConeGeometry(0.16, 0.16, 12), new THREE.MeshStandardMaterial({ color: '#2b593c', roughness: 0.45 }), desk, -0.15, 1.25, -0.35);
+  box(0.22, 0.04, 0.22, ironMat, desk, -0.20, 0.83, -0.42);
+  box(0.04, 0.42, 0.04, ironMat, desk, -0.20, 1.04, -0.42);
+  mesh(new THREE.ConeGeometry(0.16, 0.16, 12), new THREE.MeshStandardMaterial({ color: '#2b593c', roughness: 0.45 }), desk, -0.10, 1.25, -0.32);
   const deskLampMat = new THREE.MeshStandardMaterial({ color: '#ffebb5', emissive: '#ffb852', emissiveIntensity: 2.0 });
   lampGlasses.push(deskLampMat);
-  mesh(new THREE.SphereGeometry(0.06, 10, 8), deskLampMat, desk, -0.15, 1.18, -0.35, false).layers.set(1);
+  mesh(new THREE.SphereGeometry(0.06, 10, 8), deskLampMat, desk, -0.10, 1.18, -0.32, false).layers.set(1);
   const deskPt = new THREE.PointLight('#ffb45c', 4.5, 6, 2);
-  deskPt.position.set(-1.7, 1.12, -4.75);
+  deskPt.position.set(-1.94, 1.12, -4.57);
   scene.add(deskPt);
   lampLights.push(deskPt);
 
   // Ceramic Coffee Mug on desk (movable on mug slam!)
   const mugOnDesk = new THREE.Group();
-  mugOnDesk.position.set(-1.25, 0.82, -4.05);
+  mugOnDesk.position.set(-1.54, 0.82, -3.90);
   scene.add(mugOnDesk);
   const mugMat = new THREE.MeshStandardMaterial({ color: '#d9d5c9', roughness: 0.35 });
   mesh(new THREE.CylinderGeometry(0.065, 0.058, 0.14, 16), mugMat, mugOnDesk, 0, 0.07, 0);
   mesh(new THREE.CylinderGeometry(0.052, 0.052, 0.01, 14), new THREE.MeshStandardMaterial({ color: '#2b190d', roughness: 0.2 }), mugOnDesk, 0, 0.132, 0, false);
-  const coffeeSteam = new Motes(28, 77, V(-1.32, 0.96, -4.12), V(-1.18, 1.38, -3.98));
+  const coffeeSteam = new Motes(28, 77, V(-1.61, 0.96, -3.97), V(-1.47, 1.38, -3.83));
   coffeeSteam.mat.uniforms.uColor.value.setRGB(0.92, 0.92, 0.96);
   coffeeSteam.mat.uniforms.uScale.value = 520;
   scene.add(coffeeSteam.points);

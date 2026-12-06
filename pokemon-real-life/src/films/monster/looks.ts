@@ -1,88 +1,167 @@
-// The starter's light: one Look per place and time of day (YOURS: a Look for each of your places), the film-wide
-// grade trim, and the image-based light. A new place's Look is usually a spread of another: { ...NIGHT, fog: '#...' }.
-// DAY is the one this kit doesn't ship elsewhere (films/mill is all night and lamp-lit rooms); NIGHT and ROOM are
-// mill's EXT and INT_LIT in these fields.
+// The film's light: one Look per place and time of night, plus the image-based light. The bedroom and the
+// street outside it share one moon and one sky; the beach gets a low sunset; the classroom and lunchroom a pale
+// daylight; Ohio a white overcast; the blackout a royal-blue dark with only the plant's glow left.
 import * as THREE from 'three';
 import { Grade } from '../../engine/core';
-import { MOON_DIR, SUN_DIR } from './world';
+import { BEACH, BED, SCHOOL, CAFETERIA, FROZEN, KITCHEN, Practicals } from './world';
 
-export type Mode = 'day' | 'night';
-/** The image-based light: one per kind of light (skyLight below). 'warm' is for lamp-lit rooms. */
-export type EnvKind = Mode | 'warm';
+export type EnvKind = 'day' | 'night' | 'warm' | 'dusk' | 'frozen';
 
-/** The sky dome (engine/sky.ts's uniforms). By day: a blue gradient and white clouds, stars, moon and bands at 0. At night:
- *  royal blue, stars, the moon's disc (placed by uMoonDir, set once in the constructor), thin pale bands near it.
- *  `bottom` is below the horizon: match it to the fog so the ground's far edge melts into the sky. sky.ts also has
- *  uRanges (far mountains with the worked example's castle drawn in at one bearing): left at 0 here. */
-export interface SkyLook { top: string; horizon: string; bottom: string; clouds: number; cloudCol: string; stars: number; moon: number; bands: number }
-export interface Look {
-  hemiSky: string; hemiGround: string; hemi: number; // the fill: a hemisphere light, one colour from above, one from below
-  envKind: EnvKind; env: number; // the image-based light (skyLight below) and its strength: soft fill and gloss
-  key: number; keyColor: string; keyDir: THREE.Vector3; // the sun or the moon: the one light that casts shadows
-  fog: string; fogDensity: number; clear: string; // clear: behind everything, where nothing is drawn
-  tint: [number, number, number]; // the cast are unlit cartoons: this multiplies them so they sit in the place's light
-  ink: number; bloom: number; bloomThreshold: number; // the set's ink lines (0 to 1); bloom on what's over the threshold
-  grade: Partial<Grade>; // core.ts: exposure, lift (the black floor), liftTint, gain, sat, warm, contrast, gamma
-  shadow: [number, number, number]; // the key's shadow box: centre x, z and half size in metres (keep it tight: sharper)
-  sky: SkyLook;
-  lamp: number; // the set's practical lights (the lamp post, the window): 0 off, 1 on
+/** Towards the day's sun: high, front right. */
+export const SUN_DIR = new THREE.Vector3(0.42, 0.8, 0.43).normalize();
+/** Towards the beach's setting sun: low, straight out over the water (the eggs are backlit). */
+export const DUSK_DIR = new THREE.Vector3(0.18, 0.16, -0.97).normalize();
+/** Towards the moon: behind the houses and high, so the front walls sit in blue shade. */
+export const MOON_DIR = new THREE.Vector3(0.32, 0.55, -0.77).normalize();
+/** A cold overcast key for Ohio. */
+export const ICE_DIR = new THREE.Vector3(0.5, 0.62, 0.3).normalize();
+
+export interface SkyLook {
+  top: string; horizon: string; bottom: string;
+  clouds: number; cloudCol: string; stars: number; moon: number; bands: number;
 }
-/** Daylight (as solved by a daylight test film built on this kit): a high warm sun, a pale blue fill and haze. The
- *  set's ink is lighter than at night (daylight reads as soft 3D); the cast keep their own outlines. */
-export const DAY: Look = {
-  hemiSky: '#cfe8f4', hemiGround: '#7a6a52', hemi: 1.1, envKind: 'day', env: 0.9,
-  key: 2.6, keyColor: '#fff1dc', keyDir: SUN_DIR,
-  fog: '#b4d8ea', fogDensity: 0.006, clear: '#9fcde6', tint: [1, 1, 1],
-  ink: 0.5, bloom: 0.15, bloomThreshold: 1.2,
-  grade: { exposure: 1.0, lift: 0.07, gain: 1.0, sat: 1.0, contrast: 1.0 },
-  shadow: [0, 2, 12],
-  sky: { top: '#2f86d0', horizon: '#9ccfe6', bottom: '#b4d8ea', clouds: 0.45, cloudCol: '#ffffff', stars: 0, moon: 0, bands: 0 },
-  lamp: 0,
+export interface Look {
+  hemiSky: string; hemiGround: string; hemi: number;
+  envKind: EnvKind; env: number;
+  key: number; keyColor: string; keyDir: THREE.Vector3;
+  fog: string; fogDensity: number; clear: string;
+  tint: [number, number, number];
+  ink: number; bloom: number; bloomThreshold: number;
+  grade: Partial<Grade>;
+  shadow: [number, number, number];
+  sky: SkyLook;
+  practical: Practicals;
+  snow: number; // 0..1: how much snow (the Ohio street)
+  motes: number; // 0..1: dust in a lamp-lit room
+}
+
+const NIGHT_SKY: SkyLook = { top: '#0e1a52', horizon: '#30489e', bottom: '#2a3e86', clouds: 0.26, cloudCol: '#2c3e8c', stars: 1, moon: 1, bands: 0.35 };
+const DAY_SKY: SkyLook = { top: '#2f86d0', horizon: '#b8dcec', bottom: '#b8dcec', clouds: 0.4, cloudCol: '#ffffff', stars: 0, moon: 0, bands: 0 };
+const none: Practicals = { room: 0, kitchen: 0, school: 0, street: 0, plant: 0, hazard: 0, fridge: 0 };
+
+/** Crisp school daylight: a high warm sun, pale blue fill and a soft haze. */
+export const DAY_CLASS: Look = {
+  hemiSky: '#dce8f0', hemiGround: '#6a5a48', hemi: 1.05, envKind: 'day', env: 0.85,
+  key: 2.3, keyColor: '#fff3e0', keyDir: SUN_DIR,
+  fog: '#c8d8e0', fogDensity: 0.004, clear: '#c8d8e0', tint: [1, 1, 1],
+  ink: 0.5, bloom: 0.14, bloomThreshold: 1.2,
+  grade: { exposure: 0.98, lift: 0.06, gain: 1.0, sat: 1.04, contrast: 1.0 },
+  shadow: [SCHOOL.x, SCHOOL.z, 12],
+  sky: DAY_SKY,
+  practical: { ...none, school: 0.55 },
+  snow: 0, motes: 0.25,
 };
-/** Moonlit night (the worked example's EXT): royal blue, a cool moon behind, warm practicals, blacks lifted to lavender. */
-export const NIGHT: Look = {
-  hemiSky: '#5a6cd0', hemiGround: '#3a3050', hemi: 0.8, envKind: 'night', env: 0.9,
-  key: 1.6, keyColor: '#a9b8ff', keyDir: MOON_DIR,
-  fog: '#3a4a9e', fogDensity: 0.012, clear: '#3a4a9e', tint: [0.8, 0.84, 1.04],
-  ink: 0.9, bloom: 0.4, bloomThreshold: 0.95,
-  // mill's EXT has exposure 1.15, set for its dark stone and snow: this pale plaster front read as a dull afternoon at
-  // that. 0.8 here (x1.52 in TRIM). A light-coloured set wants less exposure at night, a dark one more
-  grade: { exposure: 0.8, lift: 0.1, gain: 0.9, sat: 1.3, contrast: 1.0, liftTint: [0.85, 0.85, 1.15] },
-  shadow: [0, 2, 12],
-  sky: { top: '#16297e', horizon: '#4f63c4', bottom: '#3a4a9e', clouds: 0.3, cloudCol: '#3a4aa0', stars: 1, moon: 1, bands: 0.45 },
-  lamp: 1,
+export const DAY_CAFE: Look = {
+  ...DAY_CLASS,
+  hemiSky: '#f0e4d0', hemiGround: '#7a6a50', hemi: 1.0,
+  key: 2.0, keyColor: '#fff0d0',
+  fog: '#d8d0c0', clear: '#d8d0c0', tint: [1.03, 0.99, 0.94],
+  grade: { exposure: 0.97, lift: 0.065, gain: 1.0, sat: 1.05 },
+  shadow: [CAFETERIA.x, CAFETERIA.z, 10],
+  practical: { ...none, school: 0.35 },
 };
-/** A lamp-lit room at night (the worked example's INT_LIT): warm lamps, little fill, plum shadows (the reference's darks
- *  are plum, #3F323E, not brown), the cast warmed. Every film in this genre has a room like this. The starter has no
- *  room, so none of its shots use it: build the room in world.ts (point lights for the lamps, decay 2, so they pool)
- *  and give its shots ROOM in a night film, so the night TRIM, measured on mill's renders with rooms like this, applies.
- *  A lamp-lit room by day starts from it too ({ ...ROOM, hemiSky: '#ffe0bc', hemi: 1.0, env: 0.55 }, the
- *  candle-auction test film's sale room). The moon is the key, through the windows; the lamps do the work. */
-export const ROOM: Look = {
-  hemiSky: '#6a4a3a', hemiGround: '#1e1418', hemi: 0.3, envKind: 'warm', env: 0.35,
+/** Coastal dusk: a low peach sun over the water, cool violet fill, the eggs' own glow. */
+export const BEACH_DUSK: Look = {
+  hemiSky: '#c88a80', hemiGround: '#3a3048', hemi: 0.7, envKind: 'dusk', env: 0.7,
+  key: 1.2, keyColor: '#ffb070', keyDir: DUSK_DIR,
+  fog: '#c07878', fogDensity: 0.0045, clear: '#d09486', tint: [1.02, 0.93, 0.95],
+  ink: 0.55, bloom: 0.32, bloomThreshold: 1.02,
+  grade: { exposure: 0.94, lift: 0.07, gain: 0.98, sat: 1.12, warm: 0.02, contrast: 1.0 },
+  shadow: [BEACH.x, BEACH.z, 20],
+  sky: { top: '#283c6a', horizon: '#e88a5a', bottom: '#6a4a5a', clouds: 0.4, cloudCol: '#f0a080', stars: 0.05, moon: 0, bands: 0 },
+  practical: none,
+  snow: 0, motes: 0,
+};
+/** Ohio, frozen: white overcast, icy blue shadows, snow in the air. */
+export const FROZEN_STREET: Look = {
+  hemiSky: '#d8e8f8', hemiGround: '#8a98a8', hemi: 0.98, envKind: 'frozen', env: 0.9,
+  key: 1.3, keyColor: '#dff0ff', keyDir: ICE_DIR,
+  fog: '#c8dce8', fogDensity: 0.0055, clear: '#c8dce8', tint: [0.94, 0.98, 1.08],
+  ink: 0.45, bloom: 0.24, bloomThreshold: 1.14,
+  grade: { exposure: 0.96, lift: 0.1, gain: 0.97, sat: 0.88, contrast: 1.02, liftTint: [0.9, 0.96, 1.1] },
+  shadow: [FROZEN.x, FROZEN.z, 18],
+  sky: { top: '#8aa8c4', horizon: '#dce8f0', bottom: '#c8dce8', clouds: 0.72, cloudCol: '#ffffff', stars: 0, moon: 0, bands: 0 },
+  practical: { ...none, street: 0.35 },
+  snow: 1, motes: 0.2,
+};
+
+const BEDROOM_BASE: Look = {
+  hemiSky: '#66463a', hemiGround: '#1c1218', hemi: 0.44, envKind: 'warm', env: 0.52,
   key: 1.0, keyColor: '#a9b8ff', keyDir: MOON_DIR,
-  fog: '#3a2228', fogDensity: 0.015, clear: '#3a2228', tint: [1.04, 0.95, 0.86],
-  ink: 0.9, bloom: 0.35, bloomThreshold: 1.1,
-  grade: { exposure: 0.95, lift: 0.115, gain: 0.9, sat: 1.06, contrast: 0.97, warm: -0.015, liftTint: [1.02, 0.84, 1.04] },
-  shadow: [0, 0, 8],
-  sky: NIGHT.sky,
-  lamp: 1,
+  fog: '#33202a', fogDensity: 0.010, clear: '#33202a', tint: [1.05, 0.95, 0.86],
+  ink: 0.86, bloom: 0.4, bloomThreshold: 1.0,
+  grade: { exposure: 1.0, lift: 0.11, gain: 0.92, sat: 1.04, contrast: 0.98, liftTint: [1.02, 0.84, 1.04] },
+  shadow: [BED.x, BED.z, 8],
+  sky: NIGHT_SKY,
+  practical: { ...none, room: 1, street: 0.85, plant: 0.75 },
+  snow: 0, motes: 0.45,
 };
-export const LOOKS: Record<Mode, Look> = { day: DAY, night: NIGHT };
-
-/** The film-wide trim, multiplied onto every shot's grade in frame(): where your measured brightness and blacks get
- *  matched to the reference, on full-size renders only. gamma (after the tone curve) is the brightness lever: under 1
- *  lifts the mids, black and white stay. exposure sits before the ACES curve and barely moves the brights (in the
- *  daylight test, x0.92 took brightness only 0.608 to 0.593). lift is the black floor. */
-export const TRIM: Record<Mode, Partial<Grade>> = {
-  day: { exposure: 1, gamma: 1, lift: 1, contrast: 1, sat: 1 },
-  night: { exposure: 1.52, gamma: 0.86, lift: 0.9, contrast: 1.03, sat: 1 }, // the worked example's, measured on its renders
+/** The warm lamp-lit bedroom of the hook, the plan and the lettuce. */
+export const BEDROOM_WARM: Look = BEDROOM_BASE;
+/** After midnight: the lamp almost out, the street still lit. */
+export const BEDROOM_DARK: Look = {
+  ...BEDROOM_BASE,
+  hemi: 0.22, env: 0.3,
+  key: 0.55,
+  grade: { ...BEDROOM_BASE.grade, exposure: 0.92, lift: 0.12, sat: 0.98 },
+  practical: { ...BEDROOM_BASE.practical, room: 0.32, street: 0.55, plant: 0.85 },
+  motes: 0.35,
+};
+/** The creature charged: its own light, the lamp struggling. */
+export const BEDROOM_GLOW: Look = {
+  ...BEDROOM_BASE,
+  hemiSky: '#5a4038', hemi: 0.3, env: 0.4,
+  grade: { ...BEDROOM_BASE.grade, exposure: 1.02, lift: 0.105, sat: 1.12, warm: 0.01 },
+  practical: { ...BEDROOM_BASE.practical, room: 0.55, street: 0.15, plant: 0.9, hazard: 0 },
+  motes: 0.5,
+};
+/** The street, first from the window and then from the road: a royal-blue night with warm pools. */
+export const STREET_NIGHT: Look = {
+  hemiSky: '#5468c8', hemiGround: '#332c4c', hemi: 0.85, envKind: 'night', env: 0.85,
+  key: 1.25, keyColor: '#a9b8ff', keyDir: MOON_DIR,
+  fog: '#2e3e8a', fogDensity: 0.008, clear: '#2e3e8a', tint: [0.82, 0.86, 1.04],
+  ink: 0.85, bloom: 0.42, bloomThreshold: 0.95,
+  grade: { exposure: 1.05, lift: 0.105, gain: 0.92, sat: 1.18, contrast: 0.99, liftTint: [0.86, 0.86, 1.14] },
+  shadow: [0, -12, 18],
+  sky: NIGHT_SKY,
+  practical: { ...none, street: 1, plant: 0.8 },
+  snow: 0, motes: 0,
+};
+/** Every light out at once: no lamps, only the plant's orange pulse and the cars' hazards. */
+export const STREET_BLACKOUT: Look = {
+  ...STREET_NIGHT,
+  hemiSky: '#25306a', hemiGround: '#171426', hemi: 0.55,
+  key: 0.5, keyColor: '#8098e8',
+  fog: '#18225a', fogDensity: 0.012, clear: '#18225a', tint: [0.62, 0.66, 0.9],
+  grade: { exposure: 0.98, lift: 0.12, gain: 0.88, sat: 1.15, contrast: 1.02, liftTint: [0.82, 0.86, 1.18] },
+  practical: { ...none, street: 0, plant: 1, hazard: 1 },
+};
+/** The kitchen as the power dies: one cold spill from the window, the fridge's light gone. */
+export const KITCHEN_DARK: Look = {
+  hemiSky: '#3a4a7a', hemiGround: '#1a141e', hemi: 0.5, envKind: 'night', env: 0.45,
+  key: 0.5, keyColor: '#9fb4ff', keyDir: MOON_DIR,
+  fog: '#221a2a', fogDensity: 0.014, clear: '#221a2a', tint: [0.82, 0.86, 1.06],
+  ink: 0.88, bloom: 0.35, bloomThreshold: 1.02,
+  grade: { exposure: 1.02, lift: 0.115, gain: 0.9, sat: 1.02, contrast: 0.99, liftTint: [0.88, 0.86, 1.12] },
+  shadow: [KITCHEN.x, KITCHEN.z, 7],
+  sky: NIGHT_SKY,
+  practical: { ...none, kitchen: 0.1, street: 0.1, plant: 0.8 },
+  snow: 0, motes: 0.3,
+};
+/** The last shot: the room dark, the creature lit, the plant burning on the horizon. */
+export const END_WINDOW: Look = {
+  ...BEDROOM_GLOW,
+  hemi: 0.2, env: 0.28, key: 0.35,
+  grade: { ...BEDROOM_GLOW.grade, exposure: 1.0, lift: 0.12, contrast: 1.02 },
+  practical: { ...none, room: 0.06, street: 0, plant: 1.05 },
+  motes: 0.25,
 };
 
-/** The image-based light (soft fill and gloss on every surface): a gradient sky with a glow where the sun or the moon
- *  is, blurred into an environment map, one per kind of light. Look.envKind picks one, Look.env sets its strength.
- *  'warm' (mill's, for ROOM): an orange dome with lantern glows overhead and to either side. */
-export function skyLight(renderer: THREE.WebGLRenderer) {
+/** The film-wide grade trim, multiplied onto every shot's grade in frame(). Set from full-size measurements. */
+export const TRIM: Partial<Grade> = { exposure: 1, gamma: 1, lift: 1, contrast: 1, sat: 1 };
+
+/** The image-based light: a gradient sky with glows, blurred into an environment map. */
+export function skyLight(renderer: THREE.WebGLRenderer): Record<EnvKind, THREE.Texture> {
   const env = (top: string, horizon: string, ground: string, glows: [THREE.Vector3, string, number, number][]) => {
     const s = new THREE.Scene();
     const dome = new THREE.ShaderMaterial({
@@ -108,7 +187,9 @@ export function skyLight(renderer: THREE.WebGLRenderer) {
   };
   return {
     day: env('#4a9ad8', '#e2f0f8', '#6a7458', [[SUN_DIR, '#fff2d8', 4, 3.0]]),
-    night: env('#16204a', '#3a4880', '#1a1a2a', [[MOON_DIR, '#dfe6ff', 2.5, 3.0], [new THREE.Vector3(1, 0.1, 0.4), '#ffc27a', 2.0, 1.4]]),
-    warm: env('#3a2418', '#7a4a28', '#20140e', [[new THREE.Vector3(0, 0.6, 0), '#ffb066', 6, 3.0], [new THREE.Vector3(1, 0.3, 0.3), '#ffc27a', 4, 2.0], [new THREE.Vector3(-1, 0.3, -0.4), '#ffb066', 4, 2.0]]),
+    night: env('#101a44', '#2e3c78', '#141422', [[MOON_DIR, '#dfe6ff', 2.4, 3.0], [new THREE.Vector3(0, 0.05, -1), '#ffb060', 2.0, 0.8]]),
+    warm: env('#3a2418', '#7a4a28', '#20140e', [[new THREE.Vector3(0, 0.6, 0), '#ffb066', 6, 3.0], [new THREE.Vector3(1, 0.3, 0.3), '#ffc27a', 4, 2.0]]),
+    dusk: env('#2a3a6a', '#e88a5a', '#3a2a3a', [[DUSK_DIR, '#ffd0a0', 5, 3.0], [new THREE.Vector3(-0.5, 0.2, -0.5), '#b06a8a', 4, 1.4]]),
+    frozen: env('#8aa8c4', '#e8f4ff', '#9aa8b8', [[ICE_DIR, '#ffffff', 5, 2.4]]),
   };
 }
