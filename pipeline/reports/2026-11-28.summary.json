@@ -1,0 +1,39 @@
+{
+  "headline": "Ep 11 rebounds with 870 views & record 6.5 saves/1k at 3 h. Channel hits 25 followers as weekly views reach 15,022.",
+  "working": [
+    "Ep 7 holds series-record 66.1 s average watch time (56% completion) and 23.5 total watch hours at 45 h.",
+    "Ep 11 (07:00 IST morning slot) surges to 870 views and channel-record 6.5 saves per 1k reached in just 3 h.",
+    "Lore reveal episodes (Ep 7, Ep 10, Ep 11) drive the highest save rates (4.7–6.5/1k), showing strong viewer investment.",
+    "Account reaches 25 followers (+3) with weekly views crossing 15,000, powered 100% by non-follower discovery."
+  ],
+  "notWorking": [
+    "Posting 3 reels in 9 h cannibalized reach: Ep 9 (431 reach) and Ep 10 (642 reach) stalled in initial distribution.",
+    "Exposition-heavy backstories soften retention: Ep 8 middle recap lowered average watch to 35.7 s (28% completion).",
+    "Longer runtimes without continuous visual action dilute completion percentage (Ep 10 at 153 s fell to 26% completion).",
+    "YouTube Analytics API reports 0 views for Ep 4 and Ep 7–11 due to ongoing Studio privacy and embedding gaps."
+  ],
+  "changes": [
+    "Enforce strict single-reel daily cadence inside the 07:00–08:30 IST window to avoid algorithmic cannibalization.",
+    "Dramatize character backstories through active conflict and physical objects rather than spoken summaries.",
+    "Anchor line 1 in high-stake mystery reveals ('Veyra isn't mined') to sustain series-high bookmarking rates.",
+    "Audit YouTube Studio upload settings for Ep 4 and 7–11 to restore public visibility and retention tracking."
+  ],
+  "nextTest": "Ep 12: test whether an immediate deadline hook ('before sunrise') lifts average watch past 60 s on a 120 s runtime.",
+  "replyTo": [
+    {
+      "ep": "e08",
+      "comment": "What’s so special in the lyra and elias blood?",
+      "reply": "Some blood wakes the stones, other blood makes them kneel. But in Vestra, every drop has a price."
+    },
+    {
+      "ep": "e09",
+      "comment": "I wonder, oh I do.",
+      "reply": "Keep wondering—the archive was only the beginning. Some secrets under the Council refuse to age."
+    },
+    {
+      "ep": "e11",
+      "comment": "Would you have let her go? 🩵",
+      "reply": "A father holds on until holding on gets her killed. Out in the mist, she had an army."
+    }
+  ]
+}

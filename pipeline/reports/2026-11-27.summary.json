@@ -1,0 +1,34 @@
+{
+  "headline": "Ep 7 holds series-record 62.2 s watch at 20 h. Ep 8 reaches 247 views at 2 h. Channel hits 22 followers (+6).",
+  "working": [
+    "Ep 7 (engine v2) holds series-record 62.2 s watch (52% completion on 118.8 s reel) and 21.8 watch hours.",
+    "Ep 7 drove organic viewer question on character roles, proving audience investment in narrative perspectives.",
+    "Morning releases (06:30–08:40 IST) drive channel's top view totals (Ep 2, 4, 5, 7: 1,801–2,255 views).",
+    "Account gains +6 followers to 22 total with weekly views reaching 11,692, driven 100% by cold reach."
+  ],
+  "notWorking": [
+    "Dialogue-heavy scripts under old engine (e06 at 42% dialogue) cap average watch time at 39.6 s.",
+    "Off-peak release slots (04:04 on e06, 15:51 on e01) lag morning releases in initial velocity and reach.",
+    "YouTube retention drops 40% at 8 s on Ep 1 due to abstract world lore before introducing the protagonist.",
+    "YouTube Analytics API reports 0 views for Ep 4–8 due to privacy, embedding, or metadata mismatch in Studio."
+  ],
+  "changes": [
+    "Cap dialogue at ≤15% and anchor narration in Elias's first-person voice to maintain 60+ s watch time.",
+    "Open line 1 with personal contradiction or danger under 18 words; avoid ungrounded lore expositions.",
+    "Post strictly within 07:00–08:30 IST morning window for peak non-follower algorithmic distribution.",
+    "Audit YouTube Studio settings for Ep 4–8 to verify public visibility, embedding, and metadata tags."
+  ],
+  "nextTest": "Ep 9: test ~115 s investigative pacing to see if completion rate tops 55% while holding 60+ s watch.",
+  "replyTo": [
+    {
+      "ep": "e07",
+      "comment": "Who is the mc of the story ? Mira or elias ?",
+      "reply": "Elias tells every word—he remembers it all. But Mira holds secrets older than the walls."
+    },
+    {
+      "ep": "e08",
+      "comment": "Can Elias still trust Tomas? 🗡️",
+      "reply": "Tomas took a blade for him, but a hundred years of Warden blood doesn't wash out in one night."
+    }
+  ]
+}

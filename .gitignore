@@ -1,0 +1,27 @@
+node_modules
+out
+.DS_Store
+*.log
+.remotion
+.venv
+# engine reference frames: private style study only, never publish
+references/frames/
+references/sheets/
+# rendered picture copied in for the caption pass (large)
+public/e01p1/
+# autopost pipeline: secrets, logs, runtime state
+pipeline/.env
+pipeline/logs/
+pipeline/data/job.json
+pipeline/cloud/node_modules/
+pipeline/cloud/.wrangler/
+pipeline/cloud/.dev.vars
+pipeline/web/node_modules/
+pipeline/data/
+pokemon-real-life/node_modules/
+pokemon-real-life/out/
+pokemon-real-life/teardown/
+.agents/imported-skills/
+scripts/__pycache__/
+__pycache__/
+models/

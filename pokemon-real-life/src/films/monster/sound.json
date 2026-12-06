@@ -1,0 +1,22 @@
+{
+ "_about": "Pitch A (Monster) mix: narration + custom synth bed + 11 spatial SFX events anchored to words.json",
+ "end": "last+0.55",
+ "music": "music.mp3",
+ "music_start": 0.0,
+ "bed_under": 18.0,
+ "voice_eq": "bass=g=2:f=150:w=0.7,highshelf=g=2:f=6000:w=0.7",
+ "events": [
+  ["arc_zap.wav", "charger", 0.163, -8, null, 0.15],
+  ["beach_waves.wav", "eggs", 1.464, -12, null, 0.4],
+  ["hatch_pop.wav", "hatched", 0.081, -7, null, 0.15],
+  ["firecracker_spark.wav", "sparks", 0.058, -8, null, 0.2],
+  ["ice_freeze.wav", "froze", 0.273, -9, null, 0.25],
+  ["crunch_bite.wav", "bitten", 0.012, -5, null, 0.1],
+  ["arc_zap.wav", "glowing", 0.163, -7, null, 0.2],
+  ["power_out.wav", "out", 0.042, -5, null, 0.3],
+  ["car_alarm.wav", "alarms", 0.139, -11, null, 0.25],
+  ["garage_rattle.wav", "garage", 0.512, -10, null, 0.2],
+  ["purr_threat.wav", "purring", 0.967, -11, null, 0.3],
+  ["purr_threat.wav", "plant", 0.967, -9, null, 0.4]
+ ]
+}

@@ -1,0 +1,21 @@
+{
+ "_about": "Pitch C (Warden) mix: narration + custom prison suspense bed + 10 spatial SFX events anchored to words.json",
+ "end": "last+0.55",
+ "music": "music.mp3",
+ "music_start": 0.0,
+ "bed_under": 18.0,
+ "voice_eq": "bass=g=2:f=150:w=0.7,highshelf=g=2:f=6000:w=0.7",
+ "events": [
+  ["box_latch.wav", "loose", 0.068, -9, null, 0.15],
+  ["box_latch.wav", "opens", 0.068, -7, null, 0.15],
+  ["rat_scurry.wav", "run", 0.516, -9, null, 0.2],
+  ["coffee_sip.wav", "coffee", 0.028, -9, null, 0.1],
+  ["rat_scurry.wav", "crack", 0.516, -11, null, 0.2],
+  ["mug_slam.wav", "coffee#1", 0.058, -5, null, 0.15],
+  ["corridor_boots.wav", "walks", 0.088, -8, null, 0.2],
+  ["cell_clank.wav", "forty-one", 0.009, -6, null, 0.2],
+  ["cold_breeze.wav", "breeze", 1.329, -10, null, 0.35],
+  ["tile_pry.wav", "lifts", 0.081, -5, null, 0.2],
+  ["reveal_boom.wav", "mouth", 0.164, -7, null, 0.35]
+ ]
+}

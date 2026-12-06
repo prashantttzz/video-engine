@@ -1,0 +1,16 @@
+# THE LAST FORMULA build agent. Install:  node pipeline/local/install-agent.mjs
+[Unit]
+Description=THE LAST FORMULA build agent (polls Telegram jobs, builds episodes with Claude Code)
+After=network-online.target
+
+[Service]
+WorkingDirectory=%h/.t3/projects/claude-videos
+Environment=PATH=%h/.local/bin:%h/.t3/projects/claude-videos/bin:/usr/local/bin:/usr/bin:/bin
+ExecStart=/usr/bin/node pipeline/local/agent.mjs
+Restart=always
+RestartSec=30
+StandardOutput=append:%h/.t3/projects/claude-videos/pipeline/logs/agent.log
+StandardError=append:%h/.t3/projects/claude-videos/pipeline/logs/agent.log
+
+[Install]
+WantedBy=default.target

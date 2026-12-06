@@ -1,0 +1,16 @@
+# Studio status reporter (tells the cloud what the pipeline is doing)
+[Unit]
+Description=Studio status reporter (tells the cloud what the pipeline is doing)
+After=network-online.target
+
+[Service]
+WorkingDirectory=%h/.t3/projects/claude-videos
+Environment=PATH=%h/.local/bin:%h/.t3/projects/claude-videos/bin:/usr/local/bin:/usr/bin:/bin
+ExecStart=/usr/bin/node pipeline/local/status.mjs
+Restart=always
+RestartSec=30
+StandardOutput=append:%h/.t3/projects/claude-videos/pipeline/logs/status.log
+StandardError=append:%h/.t3/projects/claude-videos/pipeline/logs/status.log
+
+[Install]
+WantedBy=default.target

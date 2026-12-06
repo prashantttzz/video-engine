@@ -1,0 +1,37 @@
+# THE LAST FORMULA autopost worker. `node ../local/setup.mjs` fills in the ids and secrets.
+name = "tlf-autopost"
+main = "src/index.ts"
+compatibility_date = "2025-09-01"
+
+[triggers]
+crons = ["*/5 * * * *"]
+
+[vars]
+SLOTS_IST = "06:30,18:30,22:30"
+IG_GRAPH = "https://graph.facebook.com/v23.0"
+PUBLIC_URL = "https://tlf-autopost.thetownfiles.workers.dev"
+VAPID_PUBLIC = "BKbRWWtFnSe3_nCt6o_3NFJPsR7R9X9865996YqZ8gVj5WVBlVBCj3Sl8ZTQSV-GmBGAVtNPFl2UwLnLQ4LH5PA"  # phone notifications (public half of the signing key)
+
+# the old state store: now only a read-only fallback (its free plan allows just 1,000 writes a day)
+[[kv_namespaces]]
+binding = "LEGACY"
+id = "3a0e0201c7e549db9778148b65246f83"
+
+[[r2_buckets]]
+binding = "MEDIA"
+bucket_name = "tlf-media"
+
+# The Studio web app (static files under /app/). Free: static assets cost nothing; every request passes the worker first.
+[assets]
+directory = "./public"
+binding = "ASSETS"
+run_worker_first = true
+
+# State: one SQLite-backed Durable Object (Workers Free plan: 100,000 requests and 100,000 row writes a day, hard stop, never billed)
+[[durable_objects.bindings]]
+name = "STORE"
+class_name = "Store"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Store"]

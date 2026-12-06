@@ -1,0 +1,23 @@
+{
+  "headline": "Ep 7 (engine v2) hits 1,621 views and 53.0 s watch in 3 h. Channel gains +4 followers to 16 total.",
+  "working": [
+    "Ep 7 engine v2 debut hits 1,621 views and 53.0 s average watch in 3 h, validating first-person voice.",
+    "Ep 5 holds top lifetime reach: 2,235 views, 1,447 reach, and 69.1 likes per 1k reached.",
+    "Ep 4 maintains channel retention record at 58% completion (56.4 s avg watch) with low 12% dialogue.",
+    "Account gained 4 followers today (12 to 16), reaching 10,354 views this week with 100% non-follower reach."
+  ],
+  "notWorking": [
+    "Ep 6 old-engine format lags at 920 views and 37.5 s watch at 12 h, dragged down by 42% dialogue.",
+    "YouTube viewers drop 40% at 8 s on Ep 1 and 13% on Ep 2 during slow abstract lore exposition.",
+    "YouTube Analytics API reports 0 views for Ep 4–7 due to channel upload or metadata tracking issues.",
+    "Zero viewer comments across all 7 episodes; all existing comments are internal pinned prompts."
+  ],
+  "changes": [
+    "Enforce story engine v2 across all scripts: Elias first-person voice and dialogue capped under 15%.",
+    "Keep line 1 hook under 18 words with immediate contradiction or personal stake, avoiding lore dumps.",
+    "Use high-contrast character face close-up covers with bold stake text rather than auto frames.",
+    "Audit YouTube Studio settings for Ep 4–7 to enable public analytics and resolve 0-view tracking."
+  ],
+  "nextTest": "Ep 8: test morning 07:00–08:30 IST slot with engine v2 to test if 3h views exceed 2,000 and watch time tops 55 s.",
+  "replyTo": []
+}
